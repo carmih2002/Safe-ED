@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Safe-ED — דיווח מהיר ובטוח לתלמידים. פעל מוקדם. מנע הסלמה.">
+  <title>Safe-ED — מערכת בטיחות בית הספר</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- ============================================
+     מודל בחירת מיקום
+     ============================================ -->
+<div class="modal-overlay" id="locations-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>בחר מיקום</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-locations-list" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;max-height:60vh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ============================================
+       מסך 1: דף נחיתה
+       ============================================ -->
+  <div id="landing" class="screen no-nav active">
+
+    <!-- Hero Section -->
+    <div class="landing-hero">
+      <div class="hero-illustration">🛡️</div>
+      <div class="landing-logo">
+        <div class="logo-icon">🛡️</div>
+        <div class="logo-text">Safe<span>-ED</span></div>
+      </div>
+      <div class="hero-tagline">פלטפורמת בטיחות בית הספר</div>
+      <h1 class="hero-title">פעל מוקדם.<br><span>מנע הסלמה.</span></h1>
+      <p class="hero-subtitle">דרך מהירה ובטוחה לתלמידים לדווח על מצבים מתלקחים — לפני שהם הופכים מסוכנים.</p>
+      <div class="hero-cta-row">
+        <button class="btn btn-outline-white" onclick="navigate('auth')">כניסה</button>
+        <button class="btn btn-secondary" onclick="navigate('auth')">התחל עכשיו ←</button>
+      </div>
+    </div>
+
+    <!-- כניסה מהירה לפי תפקיד -->
+    <div style="background:var(--bg);padding:24px 16px 0">
+      <div class="login-card">
+        <h2>כניסה לפי תפקיד</h2>
+        <p>בחר את תפקידך כדי להמשיך</p>
+        <div class="login-options">
+          <button class="login-option-btn" onclick="handleLogin('student')">
+            <div class="lob-icon student">🎓</div>
+            <div class="lob-text">
+              <h4>תלמיד/ה</h4>
+              <p class="text-muted">דווח על מצבים, עקוב אחר הדיווחים שלך</p>
+            </div>
+            <span class="lob-arrow">‹</span>
+          </button>
+          <button class="login-option-btn" onclick="handleLogin('teacher')">
+            <div class="lob-icon staff">📋</div>
+            <div class="lob-text">
+              <h4>מורה / צוות</h4>
+              <p class="text-muted">צפה בהתראות ונהל דיווחים</p>
+            </div>
+            <span class="lob-arrow">‹</span>
+          </button>
+          <button class="login-option-btn" onclick="handleLogin('admin')">
+            <div class="lob-icon admin">🏫</div>
+            <div class="lob-text">
+              <h4>מנהל / ממונה</h4>
+              <p class="text-muted">גישה מלאה, נתונים, הגדרות</p>
+            </div>
+            <span class="lob-arrow">‹</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- איך זה עובד -->
+    <div class="landing-section">
+      <div class="landing-eyebrow">איך זה עובד</div>
+      <h2>שלושה שלבים.<br>פחות מ-30 שניות.</h2>
+      <p>מעוצב לשימוש תחת לחץ, בזמן אמת.</p>
+      <div style="margin-top:24px">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>שם לב למשהו</h4>
+            <p>אתה רואה מתח, סכסוך, או משהו שמרגיש שיכול להתלקח. אתה פותח את Safe-ED.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>דיווח תוך שניות</h4>
+            <p>בחר דחיפות, מיקום וסוג. זהו. דיווחים דחופים לוקחים פחות מ-10 שניות.</p>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>הצוות פועל מיד</h4>
+            <p>צוות בית הספר מקבל התראה מיידית עם כל הפרטים. הם יכולים להגיב לפני שהמצב מתלקח.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- למה Safe-ED -->
+    <div class="landing-section-alt">
+      <div class="landing-eyebrow">למה Safe-ED</div>
+      <h2>מניעה לפני הסלמה.</h2>
+      <p>רוב האירועים בבתי ספר מראים סימני אזהרה. תלמידים רואים אותם. מבוגרים לרוב לא — עד שכבר מאוחר מדי.</p>
+      <div class="feature-list" style="margin-top:20px">
+        <div class="feature-item">
+          <div class="feature-icon orange">⚡</div>
+          <div>
+            <h4>הדיווח המהיר ביותר</h4>
+            <p>דיווחים דחופים תוך פחות מ-10 שניות. ללא חיכוך כשהשניות קובעות.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon blue">🔒</div>
+          <div>
+            <h4>אנונימי כברירת מחדל</h4>
+            <p>תלמידים לא חייבים לזהות את עצמם. הבטיחות קודמת לכול.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon teal">📡</div>
+          <div>
+            <h4>התראה מיידית לצוות</h4>
+            <p>דיווחים דחופים מפעילים התראה מיידית לכל הצוות הרלוונטי.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon green">📊</div>
+          <div>
+            <h4>דפוסים ונתונים</h4>
+            <p>זהה נקודות חמות חוזרות וסכסוכים מתמשכים לפני שהם מתפוצצים.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- לתלמידים -->
+    <div class="landing-section">
+      <div class="landing-eyebrow">לתלמידים</div>
+      <h2>"סימנים קטנים חשובים."</h2>
+      <p>אתה לא צריך להיות בטוח. אתה לא צריך שמות. אתה לא צריך להיות מעורב. אם משהו מרגיש לא בסדר — דווח.</p>
+      <div class="trust-row" style="margin-top:16px">
+        <div class="trust-badge">✓ אנונימי</div>
+        <div class="trust-badge">✓ מהיר</div>
+        <div class="trust-badge">✓ ללא שיפוט</div>
+        <div class="trust-badge">✓ סודי</div>
+      </div>
+    </div>
+
+    <!-- לבתי ספר -->
+    <div class="landing-section-alt">
+      <div class="landing-eyebrow">לבתי ספר</div>
+      <h2>תן לצוות שלך אזהרה מוקדמת.</h2>
+      <p>Safe-ED הופך תצפיות של תלמידים להתראות מעשיות. הצוות מגיב לפני שאירועים מתלקחים לאלימות.</p>
+      <div class="feature-list" style="margin-top:16px">
+        <div class="feature-item">
+          <div class="feature-icon teal">📱</div>
+          <div><h4>ללא התקנת אפליקציה</h4><p>פועל בכל דפדפן. עובד על כל טלפון.</p></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon blue">🏫</div>
+          <div><h4>מותאם אישית לחלוטין</h4><p>הוסף את המיקומים, הקטגוריות ותפקידי הצוות של בית ספרך.</p></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon orange">📈</div>
+          <div><h4>זיהוי דפוסים</h4><p>ראה אילו מיקומים וזמנים נמצאים בסיכון הגבוה ביותר.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA סופי -->
+    <div class="landing-section" style="text-align:center;padding-bottom:50px">
+      <h2>מוכן ליצור בית ספר בטוח יותר?</h2>
+      <p>הצטרף לבתי הספר שמונעים הסלמה בכל יום.</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:24px;max-width:280px;margin-left:auto;margin-right:auto">
+        <button class="btn btn-primary btn-lg" onclick="handleLogin('student')">נסה כתלמיד</button>
+        <button class="btn btn-secondary" onclick="handleLogin('admin')">נסה כמנהל</button>
+      </div>
+      <p class="text-xs text-muted" style="margin-top:16px">מצב הדגמה — לא נשמרים נתונים</p>
+    </div>
+
+  </div><!-- /landing -->
+
+
+  <!-- ============================================
+       מסך 2: כניסה / הרשמה
+       ============================================ -->
+  <div id="auth" class="screen no-nav">
+    <div class="auth-header">
+      <div class="logo">
+        <span style="font-size:1.4rem">🛡️</span>
+        <span>Safe-ED</span>
+      </div>
+      <h2>ברוך השב/ה</h2>
+      <p>כניסה לחשבון בית הספר שלך</p>
+    </div>
+    <div class="auth-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-mode="login">כניסה</button>
+        <button class="auth-tab" data-mode="signup">הרשמה</button>
+      </div>
+      <div class="role-selector">
+        <div class="form-label" style="margin-bottom:8px">אני...</div>
+        <div class="role-chips">
+          <div class="role-chip selected" data-role="student">🎓 תלמיד/ה</div>
+          <div class="role-chip" data-role="teacher">📋 מורה</div>
+          <div class="role-chip" data-role="admin">🏫 מנהל</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px">
+        <div class="form-group">
+          <label class="form-label">אימייל</label>
+          <input type="email" id="auth-email" class="form-input" placeholder="your@school.edu" value="student@school.edu">
+        </div>
+        <div class="form-group">
+          <label class="form-label">סיסמה</label>
+          <input type="password" id="auth-password" class="form-input" placeholder="הכנס סיסמה" value="demo123">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="handleAuthSubmit(state.selectedRole)">כניסה ←</button>
+      <div class="divider-text" style="margin:20px 0"><span>או כניסה מהירה בתור</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-ghost btn-block" onclick="handleLogin('student')">🎓 כניסה כתלמיד/ה (הדגמה)</button>
+        <button class="btn btn-ghost btn-block" onclick="handleLogin('teacher')">📋 כניסה כמורה (הדגמה)</button>
+        <button class="btn btn-ghost btn-block" onclick="handleLogin('admin')">🏫 כניסה כמנהל (הדגמה)</button>
+      </div>
+      <p class="text-xs text-muted text-center" style="margin-top:20px">
+        <button onclick="navigate('landing')" style="color:var(--primary);font-weight:600;border:none;background:none;cursor:pointer">→ חזרה לדף הבית</button>
+      </p>
+    </div>
+  </div><!-- /auth -->
+
+
+  <!-- ============================================
+       מסך 3: לוח בקרה — תלמיד
+       ============================================ -->
+  <div id="student-dashboard" class="screen">
+    <div class="student-header">
+      <div class="sh-top">
+        <div>
+          <div id="sd-greeting" class="sh-greeting">צהריים טובים</div>
+          <div id="sd-name" class="sh-name">עלי כהן</div>
+        </div>
+        <button class="notif-btn" onclick="showToast('אין התראות חדשות', 'default')">
+          🔔
+          <div class="notif-dot"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- כפתור דיווח ראשי -->
+    <div class="main-report-area">
+      <button class="report-main-btn" onclick="startReport('standard')">
+        <div class="rmb-content">
+          <div class="rmb-label">לחץ לדיווח</div>
+          <div class="rmb-title">דווח על מצב</div>
+          <div class="rmb-sub">אם משהו מרגיש שעלול להתלקח</div>
+        </div>
+        <div class="rmb-icon">📋</div>
+      </button>
+    </div>
+
+    <!-- דיווח דחוף -->
+    <div class="urgent-btn-wrap">
+      <button class="urgent-quick-btn" onclick="startReport('urgent')">
+        <div class="uqb-icon">🚨</div>
+        <div class="uqb-text">
+          <h4>דיווח דחוף</h4>
+          <p>משהו קורה עכשיו</p>
+        </div>
+        <div class="uqb-arrow">‹</div>
+      </button>
+    </div>
+
+    <!-- תוכן לוח הבקרה -->
+    <div class="dash-content">
+
+      <!-- טיפ בטיחות -->
+      <div class="safety-tip-card" id="safety-tip-content">
+        <div class="stc-icon">💡</div>
+        <div class="stc-content">
+          <div class="stc-title font-semibold" style="color:var(--secondary);font-size:0.88rem;margin-bottom:4px">סמוך על האינסטינקט שלך</div>
+          <p class="stc-text" style="font-size:0.78rem;margin:0">אם משהו מרגיש לא בסדר, כנראה שהוא לא. דיווח מוקדם עוזר למנוע הסלמה.</p>
+        </div>
+      </div>
+
+      <!-- נתונים מהירים -->
+      <div class="section-header">
+        <h3>הפעילות שלי</h3>
+      </div>
+      <div class="quick-stats" style="margin-bottom:20px">
+        <div class="quick-stat">
+          <div class="qs-icon">📤</div>
+          <div>
+            <div class="qs-val">2</div>
+            <div class="qs-label">דיווחים שנשלחו</div>
+          </div>
+        </div>
+        <div class="quick-stat">
+          <div class="qs-icon">✅</div>
+          <div>
+            <div class="qs-val">1</div>
+            <div class="qs-label">טופלו ונסגרו</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- דיווחים אחרונים -->
+      <div class="section-header">
+        <h3>דיווחים אחרונים</h3>
+        <span class="see-all" onclick="renderStudentHistory();navigate('student-history')">← ראה הכל</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px">
+        <div class="student-report-card" onclick="showToast('הדיווח בטיפול הצוות', 'default')">
+          <div class="urgency-bar medium"></div>
+          <div style="padding-right:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <span class="chip chip-medium">בינונית</span>
+              <span class="chip chip-progress">בטיפול</span>
+            </div>
+            <h3 style="font-size:0.88rem;margin-bottom:4px">סכסוך מילולי</h3>
+            <div style="font-size:0.72rem;color:var(--text-muted)">📍 מסדרון א' · לפני 5 ימים</div>
+          </div>
+          <div class="src-status-bar handling"></div>
+        </div>
+        <div class="student-report-card" onclick="showToast('הדיווח נסגר', 'default')">
+          <div class="urgency-bar low"></div>
+          <div style="padding-right:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+              <span class="chip chip-low">נמוכה</span>
+              <span class="chip chip-resolved">נסגר</span>
+            </div>
+            <h3 style="font-size:0.88rem;margin-bottom:4px">בריונות</h3>
+            <div style="font-size:0.72rem;color:var(--text-muted)">📍 קפיטריה · לפני 3 ימים</div>
+          </div>
+          <div class="src-status-bar closed"></div>
+        </div>
+      </div>
+
+      <!-- כרטיס מידע -->
+      <div class="alert-banner alert-info" style="margin-bottom:24px">
+        <span style="font-size:1.2rem">ℹ️</span>
+        <div>
+          <strong style="font-size:0.85rem">הדיווחים שלך אנונימיים</strong>
+          <p style="font-size:0.78rem;margin-top:2px">לעולם לא תזוהה אלא אם תבחר בעצמך לשתף את שמך.</p>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /student-dashboard -->
+
+
+  <!-- ============================================
+       מסך 4: זרימת דיווח דחוף
+       ============================================ -->
+  <div id="urgent-report" class="screen no-nav">
+    <div class="flow-header">
+      <div class="fh-top">
+        <button class="back-btn" onclick="navigate('student-dashboard')">←</button>
+        <h2>🚨 דיווח דחוף</h2>
+        <div class="chip chip-high" style="animation:urgentPulse 2s infinite">דחוף</div>
+      </div>
+      <div id="urgent-step-indicator" class="step-indicator" style="padding:0"></div>
+    </div>
+    <div id="urgent-flow-body" class="flow-body" style="flex:1;overflow-y:auto"></div>
+    <div class="flow-footer">
+      <button id="urgent-submit-btn" class="btn btn-accent btn-block btn-lg" onclick="submitReport()">
+        🚨 שלח דיווח דחוף
+      </button>
+      <p class="text-xs text-center text-muted" style="margin-top:10px">הצוות יקבל התראה מיידית</p>
+    </div>
+  </div><!-- /urgent-report -->
+
+
+  <!-- ============================================
+       מסך 5: זרימת דיווח רגיל
+       ============================================ -->
+  <div id="standard-report" class="screen no-nav">
+    <div class="flow-header">
+      <div class="fh-top">
+        <button id="std-back-btn" class="back-btn" onclick="goBackStandardFlow()" style="display:none">←</button>
+        <h2>📋 דיווח על מצב</h2>
+        <button class="back-btn" onclick="navigate('student-dashboard')" style="margin-right:auto;background:transparent;font-size:0.8rem;color:var(--text-muted);width:auto;border-radius:var(--radius)">ביטול</button>
+      </div>
+      <div id="std-step-indicator" class="step-indicator" style="padding:0"></div>
+    </div>
+    <div id="standard-flow-body" class="flow-body" style="flex:1;overflow-y:auto"></div>
+    <div class="flow-footer">
+      <button id="std-next-btn" class="btn btn-primary btn-block btn-lg" onclick="advanceStandardFlow()">
+        המשך ←
+      </button>
+    </div>
+  </div><!-- /standard-report -->
+
+
+  <!-- ============================================
+       מסך: הצלחה — הדיווח נשלח
+       ============================================ -->
+  <div id="submit-success" class="screen no-nav">
+    <div class="submit-success">
+      <div class="success-icon-wrap">✓</div>
+      <h2>הדיווח נשלח</h2>
+      <p>תודה שהעזת לדווח מוקדם.</p>
+      <p style="font-size:0.82rem">הדיווח שלך התקבל וצוות בית הספר קיבל התראה.</p>
+      <span class="report-id" id="success-report-id">RPT-2847</span>
+      <div class="alert-banner alert-success" style="margin-bottom:30px;text-align:right;width:100%">
+        <span style="font-size:1.3rem">🛡️</span>
+        <div>
+          <strong style="font-size:0.88rem">עשית את הדבר הנכון</strong>
+          <p style="font-size:0.78rem;margin-top:2px">דיווח מוקדם עוזר למנוע הסלמה של מצבים. הצוות יסקור את הדיווח שלך עכשיו.</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;width:100%">
+        <button class="btn btn-primary btn-block" onclick="navigate('student-dashboard')">← חזרה ללוח הבקרה</button>
+        <button class="btn btn-ghost btn-block" onclick="renderStudentHistory();navigate('student-history')">הדיווחים שלי</button>
+      </div>
+    </div>
+  </div><!-- /submit-success -->
+
+
+  <!-- ============================================
+       מסך 6: מרכז התראות — צוות / מנהל
+       ============================================ -->
+  <div id="staff-dashboard" class="screen">
+    <div class="staff-header">
+      <div class="sh-row">
+        <div class="sh-logo">
+          <span style="font-size:1.4rem">🛡️</span>
+          <span id="staff-dash-name">גב' לוי</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="sh-role" id="staff-role-badge">מורה</span>
+          <button style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;cursor:pointer;font-size:1rem;color:white;position:relative" onclick="showToast('התראות פעילות', 'default')">
+            🔔
+            <span id="staff-notif-badge" style="position:absolute;top:0;right:0;background:var(--accent);color:#fff;font-size:0.55rem;font-weight:700;min-width:16px;height:16px;border-radius:999px;display:flex;align-items:center;justify-content:center">3</span>
+          </button>
+        </div>
+      </div>
+      <div class="sh-stats">
+        <div class="sh-stat">
+          <div class="s-val" id="stat-total">5</div>
+          <div class="s-label">סה"כ דיווחים</div>
+        </div>
+        <div class="sh-stat urgent-stat">
+          <div class="s-val" id="stat-urgent">2</div>
+          <div class="s-label">דחיפות גבוהה</div>
+        </div>
+        <div class="sh-stat">
+          <div class="s-val" id="stat-new">2</div>
+          <div class="s-label">חדשים / לא נקראו</div>
+        </div>
+        <div class="sh-stat">
+          <div class="s-val" id="stat-inprogress">2</div>
+          <div class="s-label">בטיפול</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- באנר התראה דחופה -->
+    <div class="urgent-alert-banner" id="urgent-alert-banner">
+      <div class="uab-pulse"></div>
+      <div class="uab-content">
+        <h4>🚨 התראת דחיפות גבוהה — חצר ראשית</h4>
+        <p>עימות קבוצתי דווח לפני 2 דקות</p>
+      </div>
+      <button class="uab-btn" onclick="openReportDetail('RPT-2847')">הגב עכשיו ←</button>
+    </div>
+
+    <!-- טאבי סינון -->
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all" onclick="renderReportsList('all')">הכל</button>
+      <button class="filter-tab" data-filter="urgent" onclick="renderReportsList('urgent')">🔴 דחוף</button>
+      <button class="filter-tab" data-filter="new" onclick="renderReportsList('new')">חדש</button>
+      <button class="filter-tab" data-filter="progress" onclick="renderReportsList('progress')">בטיפול</button>
+      <button class="filter-tab" data-filter="resolved" onclick="renderReportsList('resolved')">נסגר</button>
+    </div>
+
+    <!-- רשימת דיווחים -->
+    <div id="reports-feed" class="reports-list-area"></div>
+  </div><!-- /staff-dashboard -->
+
+
+  <!-- ============================================
+       מסך 7: פרטי דיווח
+       ============================================ -->
+  <div id="report-detail" class="screen no-nav">
+    <div class="page-header">
+      <button class="back-btn" onclick="navigate(state.user&&state.user.role==='student'?'student-dashboard':'staff-dashboard')">←</button>
+      <h2>פרטי דיווח</h2>
+      <button class="btn btn-sm btn-ghost" onclick="showToast('שיתוף לא זמין בהדגמה', 'default')">⬆ שתף</button>
+    </div>
+    <div id="report-detail-content" class="scroll-y" style="flex:1;overflow-y:auto"></div>
+  </div><!-- /report-detail -->
+
+
+  <!-- ============================================
+       מסך 8: ניתוח נתונים — צוות / מנהל
+       ============================================ -->
+  <div id="analytics" class="screen">
+    <div class="analytics-header" style="border-radius:0 0 24px 24px">
+      <h2>היסטוריה ונתונים</h2>
+      <p>דפוסים, מגמות ותובנות</p>
+    </div>
+
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+
+      <!-- כרטיסי סיכום -->
+      <div class="grid-2">
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--primary)">12</div>
+          <div class="stat-label">דיווחים השבוע</div>
+          <div class="stat-trend up">↑ +4 לעומת שבוע שעבר</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--accent)">3</div>
+          <div class="stat-label">דחיפות גבוהה</div>
+          <div class="stat-trend up">↑ +1 השבוע</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--warning)">5</div>
+          <div class="stat-label">סכסוכים חוזרים</div>
+          <div class="stat-trend up">↑ אותם מיקומים</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--success)">87%</div>
+          <div class="stat-label">אחוז טיפול</div>
+          <div class="stat-trend down">↓ -5% החודש</div>
+        </div>
+      </div>
+
+      <!-- גרף שבועי -->
+      <div class="card">
+        <h3 style="font-size:0.88rem;margin-bottom:14px;color:var(--text-secondary)">📊 דיווחים השבוע</h3>
+        <div id="weekly-chart"></div>
+      </div>
+
+      <!-- מיקומים חמים -->
+      <div class="card">
+        <h3 style="font-size:0.88rem;margin-bottom:14px;color:var(--text-secondary)">📍 מיקומי נקודות חמות</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:0.82rem;font-weight:600">חצר ראשית</span>
+              <span style="font-size:0.78rem;color:var(--text-muted)">8 דיווחים</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:999px">
+              <div style="height:100%;width:80%;background:var(--primary);border-radius:999px;opacity:0.8"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:0.82rem;font-weight:600">מסדרון א'</span>
+              <span style="font-size:0.78rem;color:var(--text-muted)">5 דיווחים</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:999px">
+              <div style="height:100%;width:50%;background:var(--primary);border-radius:999px;opacity:0.65"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:0.82rem;font-weight:600">קפיטריה</span>
+              <span style="font-size:0.78rem;color:var(--text-muted)">4 דיווחים</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:999px">
+              <div style="height:100%;width:40%;background:var(--primary);border-radius:999px;opacity:0.6"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:0.82rem;font-weight:600">מגרש כדורסל</span>
+              <span style="font-size:0.78rem;color:var(--text-muted)">3 דיווחים</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:999px">
+              <div style="height:100%;width:30%;background:var(--primary);border-radius:999px;opacity:0.55"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:0.82rem;font-weight:600">שער צהוב</span>
+              <span style="font-size:0.78rem;color:var(--text-muted)">2 דיווחים</span>
+            </div>
+            <div style="height:6px;background:var(--border);border-radius:999px">
+              <div style="height:100%;width:20%;background:var(--primary);border-radius:999px;opacity:0.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- פירוט סוגי מצבים -->
+      <div class="card">
+        <h3 style="font-size:0.88rem;margin-bottom:14px;color:var(--text-secondary)">🗂️ סוגי מצבים</h3>
+        <div class="donut-wrap">
+          <div class="donut" style="background:conic-gradient(var(--accent) 0% 28%, var(--warning) 28% 50%, var(--primary) 50% 68%, var(--secondary) 68% 82%, #a78bfa 82% 100%);"></div>
+          <div class="donut-legend">
+            <div class="donut-legend-item"><div class="dl-dot" style="background:var(--accent)"></div>עימות קבוצתי (28%)</div>
+            <div class="donut-legend-item"><div class="dl-dot" style="background:var(--warning)"></div>סכסוך מילולי (22%)</div>
+            <div class="donut-legend-item"><div class="dl-dot" style="background:var(--primary)"></div>בריונות (18%)</div>
+            <div class="donut-legend-item"><div class="dl-dot" style="background:var(--secondary)"></div>מתח פיזי (14%)</div>
+            <div class="donut-legend-item"><div class="dl-dot" style="background:#a78bfa"></div>אחר (18%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- דיווחים אחרונים -->
+      <div>
+        <div class="section-header">
+          <h3>דיווחים אחרונים</h3>
+          <select class="form-select" style="width:auto;padding:7px 12px 7px 32px;font-size:0.78rem" onchange="filterAnalyticsReports(this.value)">
+            <option value="all">הכל</option>
+            <option value="high">דחיפות גבוהה</option>
+            <option value="resolved">נסגרו</option>
+          </select>
+        </div>
+        <div id="analytics-reports-list" style="display:flex;flex-direction:column;gap:10px">
+          <!-- נטען על ידי JS -->
+        </div>
+      </div>
+    </div>
+  </div><!-- /analytics -->
+
+
+  <!-- ============================================
+       מסך 9: הדיווחים שלי — תלמיד
+       ============================================ -->
+  <div id="student-history" class="screen">
+    <div class="page-header" style="position:sticky;top:0;z-index:50">
+      <h2>הדיווחים שלי</h2>
+    </div>
+
+    <div class="reassuring-msg">
+      <div class="rm-icon">💚</div>
+      <p>תודה שהעזת לדבר מוקדם. הדיווחים שלך עוזרים לשמור על הבטיחות של כולם בבית הספר.</p>
+    </div>
+
+    <div id="student-reports-list" style="padding:0 20px 20px;display:flex;flex-direction:column;gap:12px">
+      <!-- נטען על ידי JS -->
+    </div>
+  </div><!-- /student-history -->
+
+
+  <!-- ============================================
+       מסך 10: הגדרת מיקומים — מנהל
+       ============================================ -->
+  <div id="location-config" class="screen">
+    <div class="page-header">
+      <button class="back-btn" onclick="navigate('settings')">←</button>
+      <h2>מיקומי בית הספר</h2>
+      <button class="btn btn-sm btn-primary" onclick="addNewLocation()">+ הוסף</button>
+    </div>
+
+    <div style="padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+      <div class="alert-banner alert-info">
+        <span>📍</span>
+        <p>תלמידים יראו מיקומים אלה בעת הגשת דיווח. סמן מיקומים פופולריים לגישה מהירה יותר.</p>
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <input type="text" id="new-location-name" class="form-input" placeholder="שם המיקום החדש..." style="flex:1">
+        <button class="btn btn-secondary" onclick="addNewLocation()">הוסף</button>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <h3>כל המיקומים</h3>
+        </div>
+        <div id="locations-list"></div>
+      </div>
+    </div>
+  </div><!-- /location-config -->
+
+
+  <!-- ============================================
+       מסך 11: הגדרות
+       ============================================ -->
+  <div id="settings" class="screen">
+    <div class="settings-profile">
+      <div class="profile-avatar-lg" id="settings-profile-initials">ע.כ</div>
+      <h3 id="settings-profile-name">עלי כהן</h3>
+      <div class="sp-role" id="settings-profile-role">תלמיד · כיתה י"א</div>
+      <div class="sp-school" id="settings-profile-school">תיכון הרצליה</div>
+    </div>
+
+    <div style="padding:0 20px 30px;display:flex;flex-direction:column;gap:20px;margin-top:16px">
+
+      <!-- חשבון -->
+      <div class="settings-section" style="padding:0">
+        <h4 style="font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">חשבון</h4>
+        <div class="settings-group" style="background:var(--bg-card);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)">
+          <div class="list-item">
+            <div class="li-icon">👤</div>
+            <div class="li-content"><div class="li-title">שם מלא</div><div class="li-sub" id="s-name">עלי כהן</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item">
+            <div class="li-icon">🏫</div>
+            <div class="li-content"><div class="li-title">בית ספר</div><div class="li-sub">תיכון הרצליה</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item">
+            <div class="li-icon">📚</div>
+            <div class="li-content"><div class="li-title">כיתה</div><div class="li-sub">כיתה י"א</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item">
+            <div class="li-icon">✉️</div>
+            <div class="li-content"><div class="li-title">אימייל</div><div class="li-sub">student@school.edu</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- התראות -->
+      <div>
+        <h4 style="font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">התראות</h4>
+        <div class="settings-group" style="background:var(--bg-card);border-radius:var(--radius-lg);padding:0 16px;box-shadow:var(--shadow-sm)">
+          <div class="switch-row">
+            <div><div class="font-semibold" style="font-size:0.9rem">עדכוני סטטוס דיווח</div><p class="text-xs text-muted">כאשר סטטוס הדיווח שלך משתנה</p></div>
+            <label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label>
+          </div>
+          <div class="divider" style="margin:0"></div>
+          <div class="switch-row">
+            <div><div class="font-semibold" style="font-size:0.9rem">טיפים לבטיחות</div><p class="text-xs text-muted">טיפי מודעות בטיחות שבועיים</p></div>
+            <label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label>
+          </div>
+          <div class="divider" style="margin:0"></div>
+          <div class="switch-row">
+            <div><div class="font-semibold" style="font-size:0.9rem">הודעות מבית הספר</div><p class="text-xs text-muted">עדכונים חשובים מבית ספרך</p></div>
+            <label class="switch"><input type="checkbox"><span class="switch-track"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- הגדרות מנהל -->
+      <div id="admin-settings-section" style="display:none">
+        <h4 style="font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">הגדרות מנהל</h4>
+        <div class="settings-group" style="background:var(--bg-card);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)">
+          <div class="list-item" onclick="renderLocationConfig();navigate('location-config')">
+            <div class="li-icon" style="background:rgba(14,165,160,0.1)">📍</div>
+            <div class="li-content"><div class="li-title">מיקומי בית הספר</div><div class="li-sub">הגדר מיקומים לבחירה מהירה</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item" onclick="showToast('פותח הגדרות התראות...','default')">
+            <div class="li-icon" style="background:rgba(26,58,107,0.1)">🔔</div>
+            <div class="li-content"><div class="li-title">התראות צוות</div><div class="li-sub">מי מקבל התראה ומתי</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item" onclick="showToast('עורך קטגוריות בקרוב','default')">
+            <div class="li-icon" style="background:rgba(245,158,11,0.1)">🗂️</div>
+            <div class="li-content"><div class="li-title">קטגוריות דיווח</div><div class="li-sub">התאם אישית סוגי מצבים</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item" onclick="showToast('עורך רמות דחיפות בקרוב','default')">
+            <div class="li-icon" style="background:rgba(240,90,40,0.1)">⚡</div>
+            <div class="li-content"><div class="li-title">רמות דחיפות</div><div class="li-sub">התאם שמות רמות דחיפות</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- פרטיות ותמיכה -->
+      <div>
+        <h4 style="font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">פרטיות ותמיכה</h4>
+        <div class="settings-group" style="background:var(--bg-card);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm)">
+          <div class="list-item" onclick="showToast('מדיניות פרטיות נטענת','default')">
+            <div class="li-icon">🔒</div>
+            <div class="li-content"><div class="li-title">מדיניות פרטיות</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item" onclick="showToast('פותח תמיכה...','default')">
+            <div class="li-icon">💬</div>
+            <div class="li-content"><div class="li-title">צור קשר עם תמיכה</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+          <div class="list-item" onclick="showToast('גרסת אפליקציה 1.0.0 (הדגמה)','default')">
+            <div class="li-icon">ℹ️</div>
+            <div class="li-content"><div class="li-title">אודות Safe-ED</div><div class="li-sub">גרסה 1.0.0</div></div>
+            <span class="li-arrow">‹</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- יציאה -->
+      <button class="btn btn-ghost btn-block" onclick="logout()" style="color:var(--danger);margin-top:8px">
+        → יציאה מהחשבון
+      </button>
+    </div>
+  </div><!-- /settings -->
+
+
+  <!-- ============================================
+       ניווט תחתון — תלמיד
+       ============================================ -->
+  <nav class="bottom-nav" id="student-nav" style="display:none">
+    <button class="nav-item active" data-screen="student-dashboard" onclick="navigate('student-dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">בית</span>
+    </button>
+    <button class="nav-item nav-item-center" data-screen="urgent-report" onclick="startReport('urgent')">
+      <div class="nav-icon-wrap">🚨</div>
+      <span class="nav-label">דיווח</span>
+    </button>
+    <button class="nav-item" data-screen="student-history" onclick="renderStudentHistory();navigate('student-history')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">היסטוריה</span>
+    </button>
+    <button class="nav-item" data-screen="settings" onclick="renderSettings();navigate('settings')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">פרופיל</span>
+    </button>
+  </nav>
+
+  <!-- ============================================
+       ניווט תחתון — צוות / מנהל
+       ============================================ -->
+  <nav class="bottom-nav" id="staff-nav" style="display:none">
+    <button class="nav-item active" data-screen="staff-dashboard" onclick="renderStaffDashboard();navigate('staff-dashboard')">
+      <span class="nav-icon">🔔</span>
+      <span class="nav-label">התראות</span>
+      <span class="nav-badge" id="nav-badge">3</span>
+    </button>
+    <button class="nav-item" data-screen="analytics" onclick="renderAnalytics();navigate('analytics')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">נתונים</span>
+    </button>
+    <button class="nav-item" data-screen="location-config" onclick="renderLocationConfig();navigate('location-config')">
+      <span class="nav-icon">📍</span>
+      <span class="nav-label">מיקומים</span>
+    </button>
+    <button class="nav-item" data-screen="settings" onclick="renderSettings();showAdminSettings();navigate('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">הגדרות</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script src="app.js"></script>
+<script>
+  function filterAnalyticsReports(val) {
+    const labels = { all: 'הכל', high: 'דחיפות גבוהה', resolved: 'נסגרו' };
+    showToast('מסנן לפי: ' + (labels[val] || val), 'default');
+  }
+
+  function showAdminSettings() {
+    const el = document.getElementById('admin-settings-section');
+    if (el && state.user && (state.user.role === 'admin' || state.user.role === 'teacher')) {
+      el.style.display = 'block';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderAnalytics();
+    const origHandleLogin = window.handleLogin;
+    window.handleLogin = function(role) {
+      origHandleLogin(role);
+      const badge = document.getElementById('staff-role-badge');
+      if (badge && state.user) {
+        badge.textContent = state.user.role === 'teacher' ? 'מורה' : 'מנהל';
+      }
+    };
+  });
+</script>
+</body>
+</html>
